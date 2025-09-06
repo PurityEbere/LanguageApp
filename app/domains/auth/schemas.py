@@ -10,8 +10,8 @@ class UserBase(BaseModel):
     learning_reason: str
 
 class UserCreate(UserBase):
-    password: constr(min_length=8)
-    confirm_password: constr(min_length=8)
+    password: str
+    confirm_password: str
 
 class UserResponse(UserBase):
     id: int
@@ -24,3 +24,10 @@ class UserResponse(UserBase):
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+    
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
