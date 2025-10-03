@@ -2,7 +2,7 @@
 
 # The Roots Backend API
 
-Welcome to **The Roots Backend API**, the core of our language learning platform. This service powers user authentication, course management, progress tracking, and more, all built with modern Python best practices and designed for easy deployment.
+Welcome to **The Roots Backend API**, the core of our App API. This service powers user authentication, course management, progress tracking, and more, all built with modern Python best practices and designed for easy deployment.
 
 ---
 

@@ -2,6 +2,7 @@
 import smtplib
 from email.message import EmailMessage
 from app.core.config import settings
+from typing import Optional
 
 
 def send_verification_email(email: str, token: str):
@@ -104,3 +105,21 @@ The Roots Team
     except Exception as e:
         print(f"⚠️ Email sending failed: {e}")
         print(f"📧 Reset link: {reset_link}")
+        
+  
+def send_verification_email(email: str, token: str) -> None:
+    """
+    Simulate sending a verification email.
+    Replace with real provider (SendGrid, SES, Mailtrap, etc.).
+    """
+    verification_link = f"http://localhost:8000/api/v1/auth/verify-email?token={token}"
+    print(f"[DEBUG] Sending verification email to {email}: {verification_link}")
+
+
+def send_password_reset_email(email: str, token: str) -> None:
+    """
+    Simulate sending a password reset email.
+    Replace with real provider in production.
+    """
+    reset_link = f"http://localhost:8000/api/v1/auth/reset-password?token={token}"
+    print(f"[DEBUG] Sending password reset email to {email}: {reset_link}")

@@ -1,33 +1,79 @@
-from pydantic import BaseModel, EmailStr, constr
+from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
 
+# ---- Base User Schema ----
 class UserBase(BaseModel):
-    username: str
     email: EmailStr
-    language_spoken: str
-    language_learning: str
-    daily_goal: str
-    learning_reason: str
+    Password: str
 
+
+# ---- Create User ----
 class UserCreate(UserBase):
     password: str
     confirm_password: str
+    email: EmailStr 
 
+
+# ---- Response User ----
 class UserResponse(UserBase):
     id: int
     is_active: bool
     is_verified: bool
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}  # Pydantic v2 ORM support
 
+
+# ---- Auth Schemas ----
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
-    
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    user_id: int
+    username: str
+
+
+class TokenRefreshRequest(BaseModel):
+    refresh_token: str
+
+
+class TokenRefreshResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+class ProfileSetupRequest(BaseModel):
+    language_spoken: Optional[str] = None
+    language_learning: Optional[str] = None
+    daily_goal: Optional[str] = None
+    learning_reason: Optional[str] = None
+
+# ---- Password & Email Verification ----
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
 
+
 class ResetPasswordRequest(BaseModel):
     token: str
-    new_password: str
+    new_password: str = Field(..., min_length=8)
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetConfirm(BaseModel):
+    token: str
+    new_password: str = Field(..., min_length=8)
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str
+
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str
+    new_password: str = Field(..., min_length=8)

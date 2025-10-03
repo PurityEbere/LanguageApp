@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.domains.auth import service
 from app.domains.users import models
 from app.db.session import get_db
-from app.utils.emails import send_verification_email
+from app.utils.email import send_verification_email
 
 router = APIRouter()
 
@@ -38,3 +38,27 @@ def verify_email(token: str, db: Session = Depends(get_db)):
     db.commit()
 
     return {"msg": "Email verified successfully."}
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
+from app.db.session import get_db
+from app.domains.auth.service import AuthService
+from app.domains.users.schemas import UserResponse
+
+router = APIRouter()
+
+@router.get("/verify-email", response_model=UserResponse)
+def verify_email(
+    token: str = Query(..., description="Email verification token"),
+    db: Session = Depends(get_db)
+):
+    """Verify user email with token"""
+    user = AuthService.verify_email_token(db, token)
+    return user
+
+@router.post("/resend-verification")
+def resend_verification(
+    email: str,
+    db: Session = Depends(get_db)
+):
+    """Resend verification email"""
+    return AuthService.send_verification_email_token(email)
