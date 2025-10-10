@@ -20,8 +20,9 @@ def create_user(db: Session, user: UserCreate) -> User:
     """Create new user"""
     db_user = User(
         email=user.email,
-        username=user.username,
-        hashed_password=get_password_hash(user.password)
+        # username='test',
+        password=get_password_hash(user.password),
+
     )
     db.add(db_user)
     db.commit()

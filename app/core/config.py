@@ -7,9 +7,10 @@ class Settings(BaseSettings):
     # Project
     PROJECT_NAME: str = "Language Learning Platform"
     API_V1_STR: str = "/api/v1"
+    BASE_URL: str = Field(..., env="BASE_URL")
 
     # Security / JWT
-    SECRET_KEY: str = Field("your-secret-key-change-in-production", env="SECRET_KEY")
+    SECRET_KEY: str = Field(..., env="SECRET_KEY")
     ALGORITHM: str = Field("HS256", env="ALGORITHM")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(30, env="ACCESS_TOKEN_EXPIRE_MINUTES")
     REFRESH_TOKEN_EXPIRE_DAYS: int = Field(7, env="REFRESH_TOKEN_EXPIRE_DAYS")
@@ -29,7 +30,10 @@ class Settings(BaseSettings):
     SMTP_PORT: int = Field(587, env="SMTP_PORT")
     SMTP_USER: str = Field("", env="SMTP_USER")
     SMTP_PASSWORD: str = Field("", env="SMTP_PASSWORD")
-    EMAIL_FROM: str = Field("noreply@languageapp.com", env="EMAIL_FROM")
+    EMAIL_FROM: str = Field(..., env="EMAIL_FROM")
+    SMTP_API_KEY: str = Field(..., env="SMTP_API_KEY")
+    SMTP_URL: str = Field(..., env="SMTP_URL")
+
 
     # Mailtrap (for staging/dev testing)
     MAILTRAP_USER: str = Field(..., env="MAILTRAP_USER")

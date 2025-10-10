@@ -28,8 +28,8 @@ class UserLogin(BaseModel):
 class UserResponse(BaseModel):
     id: int
     email: EmailStr
-    username: str
-    full_name: Optional[str]
+    username: Optional[str]
+    # full_name: Optional[str]
     profile_picture: Optional[str]
     bio: Optional[str]
     total_xp: int

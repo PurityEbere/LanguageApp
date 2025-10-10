@@ -1,8 +1,11 @@
 # utils/emails.py
+import requests
 import smtplib
 from email.message import EmailMessage
 from app.core.config import settings
 from typing import Optional
+
+from app.utils.templates import verify_email_template
 
 
 def send_verification_email(email: str, token: str):
@@ -108,11 +111,10 @@ The Roots Team
         
   
 def send_verification_email(email: str, token: str) -> None:
-    """
-    Simulate sending a verification email.
-    Replace with real provider (SendGrid, SES, Mailtrap, etc.).
-    """
-    verification_link = f"http://localhost:8000/api/v1/auth/verify-email?token={token}"
+    verification_link = f"{settings.BASE_URL}/auth/verify-email?token={token}"
+    html_content = verify_email_template(verification_link)
+
+    send_email(email, 'me', 'test register', html_content)
     print(f"[DEBUG] Sending verification email to {email}: {verification_link}")
 
 
@@ -123,3 +125,35 @@ def send_password_reset_email(email: str, token: str) -> None:
     """
     reset_link = f"http://localhost:8000/api/v1/auth/reset-password?token={token}"
     print(f"[DEBUG] Sending password reset email to {email}: {reset_link}")
+
+
+def send_email(to_email: str, to_name: str, subject: str, html_content: str):
+    payload = {
+        "sender": {
+            "name": "TherootsHQ",
+            "email": settings.EMAIL_FROM
+        },
+        "to": [
+            {
+                "email": to_email,
+                "name": to_name
+            }
+        ],
+        "subject": subject,
+        "htmlContent": html_content
+    }
+
+    headers = {
+        "accept": "application/json",
+        "api-key": settings.SMTP_API_KEY,
+        "content-type": "application/json"
+    }
+
+    response = requests.post(settings.SMTP_URL, json=payload, headers=headers)
+
+    if response.status_code == 201:
+        print("Email sent successfully:", response.json())
+        return response.json()
+    else:
+        print("Failed to send email:", response.text)
+        response.raise_for_status()

@@ -97,7 +97,7 @@ def health_check():
     }
 
 # Create database tables (all models must be imported in Base)
-Base.metadata.create_all(bind=engine)
+Base.metadata.create_all(bind=engine, checkfirst=True)
 
 # Startup and shutdown events
 @app.on_event("startup")

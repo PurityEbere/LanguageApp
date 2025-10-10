@@ -14,9 +14,11 @@ class Course(Base):
     title = Column(String, nullable=False)
     description = Column(String, nullable=True)
     is_active = Column(Boolean, default=True)
+    
 
     units = relationship("Unit", back_populates="course", cascade="all, delete-orphan")
     enrollments = relationship("CourseEnrollment", back_populates="course", cascade="all, delete-orphan")
+    practice_sessions = relationship("PracticeSession", back_populates="course")
 
 
 class Unit(Base):

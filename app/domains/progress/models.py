@@ -117,24 +117,8 @@ class PracticeSession(Base):
 
     user = relationship("User", back_populates="practice_sessions")
     course = relationship("Course", back_populates="practice_sessions")
-    attempts = relationship("UserExerciseAttempt", back_populates="practice_session", cascade="all, delete-orphan")
+    attempts = relationship("UserExerciseAttempt", back_populates="session", cascade="all, delete-orphan")
 
-
-class UserExerciseAttempt(Base):
-    __tablename__ = "user_exercise_attempts"
-    __table_args__ = {"extend_existing": True}
-
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    exercise_id = Column(Integer, ForeignKey("exercises.id", ondelete="CASCADE"), nullable=False)
-    session_id = Column(Integer, ForeignKey("practice_sessions.id", ondelete="CASCADE"), nullable=True)
-
-    success = Column(Boolean, default=False)
-    attempt_time = Column(DateTime, server_default=func.now())
-
-    user = relationship("User", back_populates="exercise_attempts")
-    exercise = relationship("Exercise", back_populates="attempts")
-    exercise_attempts = relationship("app.models.user_exercise_attempt.UserExerciseAttempt", back_populates="user")
 
 class LeaderboardEntry(Base):
     __tablename__ = "leaderboard_entries"

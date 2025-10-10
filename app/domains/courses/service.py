@@ -1,7 +1,8 @@
-from sqlalchemy.orm import Session
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session, selectinload, joinedload
 from typing import Optional, List
 from datetime import datetime, timedelta
-from app.domains.courses.models import Course, Unit, Lesson, CourseEnrollment
+from app.domains.courses.models import Bubble, Course, Step, Unit, Lesson, CourseEnrollment
 from app.domains.courses.models import LessonCompletion
 from app.domains.progress.service import ProgressService
 
@@ -12,7 +13,7 @@ class CourseService:
     @staticmethod
     def get_available_courses(db: Session) -> List[Course]:
         """Get all active courses"""
-        return db.query(Course).filter(Course.is_active == True).all()
+        return db.query(Course).all()
     
     @staticmethod
     def get_course_by_language(db: Session, language_code: str) -> Optional[Course]:
@@ -22,6 +23,48 @@ class CourseService:
             Course.is_active == True
         ).first()
     
+    @staticmethod
+    def get_course(db: Session, course_id: int) -> Optional[Course]:
+        course = db.query(Course).filter(Course.id == course_id).first()
+        if not course:
+            raise HTTPException(status_code=404, detail="Course not found")
+
+        return course
+
+    @staticmethod
+    def get_unit(db: Session, unit_id: int) -> Optional[Course]:
+        course = (
+            db.query(Unit)
+            .options(
+                joinedload(Unit.lessons)  
+            )
+            .filter(Unit.id == unit_id)
+            .first()
+        )
+        if not course:
+            raise HTTPException(status_code=404, detail="Unit not found")
+
+        return course
+
+    @staticmethod
+    def get_course_details(db: Session, course_id: int) -> Optional[Course]:
+        course = (
+            db.query(Course)
+            .options(
+                joinedload(Course.units)  
+            )
+            .filter(Course.id == course_id)
+            .first()
+        )
+
+        if not course:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Course not found"
+            )
+
+        return course
+
     @staticmethod
     def enroll_user_in_course(
         db: Session, 
@@ -270,3 +313,117 @@ class CourseService:
             Lesson.unit_id == unit_id,
             Lesson.is_active == True
         ).order_by(Lesson.order_index).all()
+
+
+    @staticmethod
+    def create_full_course(db: Session, course_data: dict):
+        # 1️⃣ Create Course
+        course = Course(
+            language_code=course_data["language_code"],
+            language_name=course_data["language_name"],
+            title=course_data["title"],
+            description=course_data.get("description", ""),
+            is_active=True
+        )
+        db.add(course)
+        db.flush()  # get course.id
+
+        for unit_data in course_data.get("units", []):
+            unit = Unit(
+                course_id=course.id,
+                title=unit_data["title"],
+                order_index=unit_data["order_index"],
+                xp_required=unit_data.get("xp_required", 0),
+                is_locked=False
+            )
+            db.add(unit)
+            db.flush()  # get unit.id
+
+            # 3️⃣ Create Lessons
+            for lesson_data in unit_data.get("lessons", []):
+                lesson = Lesson(
+                    unit_id=unit.id,
+                    title=lesson_data["title"],
+                    description=lesson_data.get("description"),
+                    order_index=lesson_data.get("order_index", 1),
+                    xp_reward=lesson_data.get("xp_reward", 10),
+                    is_active=True
+                )
+                db.add(lesson)
+                db.flush()  # get lesson.id
+
+                # 4️⃣ Create Bubbles
+                for bubble_data in lesson_data.get("bubbles", []):
+                    bubble = Bubble(
+                        lesson_id=lesson.id,
+                        title=bubble_data["title"],
+                        order_index=bubble_data.get("order_index", 1)
+                    )
+                    db.add(bubble)
+                    db.flush()  # get bubble.id
+
+                    # 5️⃣ Create Steps
+                    for idx, step_data in enumerate(bubble_data.get("steps", []), start=1):
+                        step = Step(
+                            bubble_id=bubble.id,
+                            step_type=step_data["type"],
+                            order_index=idx,
+                            title=step_data.get("title"),
+                            question=step_data["question"],
+                            audio_text=step_data.get("audioText"),
+                            audio_url=step_data.get("audioUrl"),
+                            options=step_data.get("options"),
+                            pairs=step_data.get("pairs"),
+                            data=step_data.get("data"),
+                            answer=step_data.get("answer"),
+                        )
+                        db.add(step)
+
+        db.commit()
+        db.refresh(course)
+        return course
+
+
+    def get_full_lesson_for_user(db: Session, user_id: int, lesson_id: int):
+
+        lesson = (
+            db.query(Lesson)
+            .options(
+                selectinload(Lesson.bubbles).selectinload(Bubble.steps),
+                selectinload(Lesson.unit).selectinload(Unit.course)
+            )
+            .filter(Lesson.id == lesson_id)
+            .first()
+        )
+
+        if not lesson:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Lesson not found"
+            )
+
+        course_id = lesson.unit.course_id
+
+        enrollment = (
+            db.query(CourseEnrollment)
+            .filter(
+                CourseEnrollment.user_id == user_id,
+                CourseEnrollment.course_id == course_id,
+                CourseEnrollment.is_active == True
+            )
+            .first()
+        )
+
+        if not enrollment:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="User not enrolled in this course"
+            )
+
+        if lesson.unit.is_locked:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Unit is locked. Complete previous units to unlock this lesson."
+            )
+
+        return lesson

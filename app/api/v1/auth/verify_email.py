@@ -1,3 +1,4 @@
+from app.domains.auth.schemas import DataResponse
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.orm import Session
 from app.domains.auth import service
@@ -62,3 +63,4 @@ def resend_verification(
 ):
     """Resend verification email"""
     return AuthService.send_verification_email_token(email)
+    

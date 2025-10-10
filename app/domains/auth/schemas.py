@@ -15,12 +15,25 @@ class UserCreate(UserBase):
 
 
 # ---- Response User ----
-class UserResponse(UserBase):
+class UserResponse(BaseModel):
     id: int
+    email: str
+    username: Optional[str] = None
     is_active: bool
     is_verified: bool
 
     model_config = {"from_attributes": True}  # Pydantic v2 ORM support
+
+class BaseResponse(BaseModel):
+    status: str
+    message: str
+
+class DataResponse(BaseResponse):
+    data: Optional[any] = None
+
+    model_config = {
+        "arbitrary_types_allowed": True
+    }
 
 
 # ---- Auth Schemas ----

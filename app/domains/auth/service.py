@@ -197,11 +197,11 @@ class UserService:
             )
         
         # Check if username already exists
-        if crud.get_user_by_username(db, user_data.username):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Username already taken"
-            )
+        # if crud.get_user_by_username(db, user_data.username):
+        #     raise HTTPException(
+        #         status_code=status.HTTP_400_BAD_REQUEST,
+        #         detail="Username already taken"
+        #     )
         
         # Create user
         return crud.create_user(db, user_data)
@@ -233,7 +233,7 @@ class UserService:
 
     
     
-    
+    # Duplicate tables.  each table should be unique
     
     # @staticmethod
     # def delete_account(db: Session, user_id: int) -> bool:

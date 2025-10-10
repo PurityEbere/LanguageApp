@@ -20,11 +20,11 @@ def login(user_in: schemas.UserLogin, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.email == user_in.email).first()
     if not user:
         raise HTTPException(status_code=400, detail="Invalid credentials.")
-    if not security.verify_password(user_in.password, user.hashed_password):
+    if not security.verify_password(user_in.password, user.password):
         raise HTTPException(status_code=400, detail="Invalid credentials.")
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user.")
     if not user.is_verified:
         raise HTTPException(status_code=400, detail="Email not verified.")
-    token = create_jwt_token(user.id)
+    token = security.create_access_token(data={"sub": str(user.id)})
     return {"access_token": token, "token_type": "bearer"}

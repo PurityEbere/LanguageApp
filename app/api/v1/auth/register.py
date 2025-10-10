@@ -7,7 +7,7 @@ import secrets
 
 router = APIRouter()
 
-@router.post("/register", response_model=schemas.UserResponse)
+@router.post("/register", response_model=schemas.BaseResponse)
 def register_user(user_in: schemas.UserCreate, db: Session = Depends(get_db)):
     if user_in.password != user_in.confirm_password:
         raise HTTPException(status_code=400, detail="Passwords do not match.")
@@ -22,12 +22,16 @@ def register_user(user_in: schemas.UserCreate, db: Session = Depends(get_db)):
     
     
     # Create user
-    user = service.create_user(db, user_in)
+    user = service.UserService.register_user(db, user_in)
 
 
     # This will trigger email verification
-    verification_token = service.create_verification_token(db, user.id)
+    verification_token = service.create_verification_token(user.email)
     from app.utils.email import send_verification_email
-    send_verification_email(user.email, verification_token.token)
+    print(verification_token)
+    send_verification_email(user.email, verification_token)
 
-    return user
+    return {
+        "status": "success",
+        "message": "Registration successful"
+    }
